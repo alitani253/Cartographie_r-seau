@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartographie Réseau</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <div class="header-card">
+            <div class="header-content">
+                <div class="header-left">
+                    <i data-lucide="briefcase" class="header-icon"></i>
+                    <div>
+                        <h1 class="main-title">Cartographie Réseau</h1>
+                        <p class="subtitle">Direction → Service → Bureau → Utilisateurs → Équipements</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="btnAddDirection" class="btn btn-primary">
+                        <i data-lucide="plus"></i>
+                    </button>
+                    <button id="btnExport" class="btn btn-success">
+                        <i data-lucide="download"></i>
+                    </button>
+                    <label class="btn btn-purple">
+                        <i data-lucide="upload"></i>
+                        <input type="file" id="fileImport" accept=".json" style="display: none;">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="stats-grid">
+                <div class="stat-card stat-blue">
+                    <i data-lucide="briefcase"></i>
+                    <div class="stat-value" id="statDirections">0</div>
+                    <div class="stat-label">Directions</div>
+                </div>
+                <div class="stat-card stat-purple">
+                    <i data-lucide="building-2"></i>
+                    <div class="stat-value" id="statServices">0</div>
+                    <div class="stat-label">Services</div>
+                </div>
+                <div class="stat-card stat-pink">
+                    <i data-lucide="map-pin"></i>
+                    <div class="stat-value" id="statBureaux">0</div>
+                    <div class="stat-label">Bureaux</div>
+                </div>
+                <div class="stat-card stat-indigo">
+                    <i data-lucide="users"></i>
+                    <div class="stat-value" id="statUsers">0</div>
+                    <div class="stat-label">Utilisateurs</div>
+                </div>
+                <div class="stat-card stat-green">
+                    <i data-lucide="monitor"></i>
+                    <div class="stat-value" id="statEquipment">0</div>
+                    <div class="stat-label">Équipements</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des directions -->
+        <div id="directionsList" class="directions-list"></div>
+    </div>
+
+    <!-- Modal Nouvelle Direction -->
+    <div id="modalDirection" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nouvelle Direction</h2>
+                <button class="btn-close" onclick="closeModal('modalDirection')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="directionName" placeholder="Nom" class="input-field">
+                <input type="text" id="directionDesc" placeholder="Description" class="input-field">
+                <button onclick="addDirection()" class="btn btn-primary btn-full">Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nouveau Service -->
+    <div id="modalService" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nouveau Service</h2>
+                <button class="btn-close" onclick="closeModal('modalService')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="serviceName" placeholder="Nom du service" class="input-field">
+                <button onclick="addService()" class="btn btn-primary btn-full">Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nouveau Bureau -->
+    <div id="modalBureau" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nouveau Bureau</h2>
+                <button class="btn-close" onclick="closeModal('modalBureau')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="bureauName" placeholder="Nom" class="input-field">
+                <input type="text" id="bureauLocation" placeholder="Localisation" class="input-field">
+                <button onclick="addBureau()" class="btn btn-primary btn-full">Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nouvel Utilisateur -->
+    <div id="modalUser" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nouvel Utilisateur</h2>
+                <button class="btn-close" onclick="closeModal('modalUser')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="userName" placeholder="Nom" class="input-field">
+                <input type="text" id="userRole" placeholder="Rôle" class="input-field">
+                <button onclick="addUser()" class="btn btn-primary btn-full">Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nouvel Équipement -->
+    <div id="modalEquipment" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nouvel Équipement</h2>
+                <button class="btn-close" onclick="closeModal('modalEquipment')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <select id="equipmentType" class="input-field">
+                    <option value="pc">PC</option>
+                    <option value="printer">Imprimante</option>
+                    <option value="server">Serveur</option>
+                    <option value="router">Routeur</option>
+                    <option value="wifi">WiFi</option>
+                </select>
+                <input type="text" id="equipmentName" placeholder="Nomenclature" class="input-field">
+                <input type="text" id="equipmentSpecs" placeholder="Spécifications" class="input-field">
+                <button onclick="addEquipment()" class="btn btn-primary btn-full">Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
